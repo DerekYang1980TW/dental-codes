@@ -542,6 +542,7 @@ function famPage(k,w){
   const a=family(k);return byCode(a,x=>dxTile(x,w.sc&&w.sc.id));
 }
 let W={v:"home"},here="";
+const isTop=w=>w.v==="home"||w.v==="thome";   // 從診斷找、從治療找都是最外層，不放「上一步」和「回首頁」
 const bestOf=w=>w.q&&w[w.v]&&w[w.v].length>1?w[w.v][0]:"";   // 搜尋結果改依代碼排列後，仍標出最相關的一項
 const stack=[];   // 走過的路，畫面上的「上一步」和瀏覽器返回鍵共用
 function render(){
@@ -586,9 +587,9 @@ function render(){
     }
   }
   const prev=stack[stack.length-1],pc=prev&&prev.r.split("/").pop(),pw=pc&&(D.dx[pc]||D.tx[pc]);
-  $("side").innerHTML=`${here?`<button class="back" data-back>${pw&&w.v!=="home"?"回到 "+(D.dx[pc]?fmt(pc):pc):"上一步"}</button>`:""}<h2 id="ask" tabindex="-1">${ask}</h2>${sub?`<p>${sub}</p>`:""}${ch.length?`<div class="chosen">${ch.join("")}</div>`:""}${seg}${tip?'<div class="tip" id="tip">把滑鼠移到選項上，這裡會說明差別。</div>':""}`;
+  $("side").innerHTML=`${!isTop(w)?`<button class="back" data-back>${pw&&w.v!=="home"?"回到 "+(D.dx[pc]?fmt(pc):pc):"上一步"}</button>`:""}<h2 id="ask" tabindex="-1">${ask}</h2>${sub?`<p>${sub}</p>`:""}${ch.length?`<div class="chosen">${ch.join("")}</div>`:""}${seg}${tip?'<div class="tip" id="tip">把滑鼠移到選項上，這裡會說明差別。</div>':""}`;
   $("main").innerHTML=h;$("qx").hidden=!st.q;
-  $("home").hidden=w.v==="home"||w.v==="thome";
+  $("home").hidden=isTop(w);
   document.querySelectorAll("[data-fmt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fmt===st.fmt));
 }
 const hash=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return""}};
@@ -688,7 +689,7 @@ document.addEventListener("keydown",e=>{
   if(e.isComposing||$("dlg").open||$("fbd").open)return;const inQ=document.activeElement===$("q");
   if(e.key==="/"&&!inQ){e.preventDefault();$("q").focus();$("q").select()}
   else if(e.key==="Enter"&&inQ){const m=bestOf(W),t=m&&document.querySelector(`#main .tile[data-code="${m}"]`)||document.querySelector("#main .tile");if(t){$("q").blur();t.click()}}
-  else if(e.key==="Escape"){if(inQ&&st.q){$("q").value="";setQuery("")}else if(!inQ&&here)back()}
+  else if(e.key==="Escape"){if(inQ&&st.q){$("q").value="";setQuery("")}else if(!inQ&&!isTop(W))back()}
 });
 $("dlg").innerHTML=`<h2 id="dt">資料版本與標示</h2><p>${esc(D.v.icd)}<br>${esc(D.v.fee)}<br>${esc(D.v.en)}</p>
   <p>${tag("官方依據","of")} 依英文註記或健保備註整理的說明，非官方原文。<br>沒有標「官方」的說明、短標題與對應，是本工具整理的建議，發現問題請按「回報建議」。<br>${tag("未特定","warn")} 英文為 unspecified，能確定時請選更明確的代碼。</p>
