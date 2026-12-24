@@ -152,6 +152,7 @@ summary::-webkit-details-marker{display:none}
 .empty{color:var(--body);font-size:17px;padding:20px 0}
 
 footer{background:var(--head);border-top:1px solid var(--line);color:var(--body);font-size:14.5px;padding:9px 28px;display:flex;gap:16px;align-items:center}
+footer a{color:var(--cyan);text-underline-offset:3px;padding:6px 0} footer a[href]:hover{color:var(--ink)}
 footer button{margin-left:auto;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 dialog{border:1.5px solid var(--line);border-radius:16px;padding:24px 28px;width:min(560px,92vw);color:var(--ink);background:var(--pop)}
 dialog::backdrop{background:var(--shade)}
@@ -200,7 +201,7 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
     <button class="theme" id="theme"></button>
   </header>
   <div id="scroll"><div class="stage"><section id="side" aria-live="polite"></section><main id="main"></main></div></div>
-  <footer><span>沒標「官方」的說明和對應是整理建議，診斷與申報請以病歷事實和健保署公告為準，有誤就按「回報建議」。</span><button id="about">資料版本與標示</button></footer>
+  <footer><span>沒標「官方」的說明和對應是整理建議，診斷與申報請以病歷事實和健保署公告為準，有誤就按「<a id="fbl" target="_blank" rel="noopener" title="開啟 Google 表單（需連網）">回報建議</a>」。</span><button id="about">資料版本與標示</button></footer>
 </div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <dialog id="fbd" aria-labelledby="fbh"></dialog>
@@ -590,6 +591,7 @@ function render(){
   $("side").innerHTML=`${!isTop(w)?`<button class="back" data-back>${pw&&w.v!=="home"?"回到 "+(D.dx[pc]?fmt(pc):pc):"上一步"}</button>`:""}<h2 id="ask" tabindex="-1">${ask}</h2>${sub?`<p>${sub}</p>`:""}${ch.length?`<div class="chosen">${ch.join("")}</div>`:""}${seg}${tip?'<div class="tip" id="tip">把滑鼠移到選項上，這裡會說明差別。</div>':""}`;
   $("main").innerHTML=h;$("qx").hidden=!st.q;
   $("home").hidden=isTop(w);
+  const fu=fbInfo(w.v==="code"?w.sel:"").url;if(fu)$("fbl").href=fu;   // 頁尾連結：在代碼頁就帶入那個代碼
   document.querySelectorAll("[data-fmt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fmt===st.fmt));
 }
 const hash=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return""}};
@@ -612,12 +614,15 @@ addEventListener("hashchange",()=>{
 });
 
 /* 回報建議：開啟已帶入代碼的 Google 表單；不能連網時改用複製 */
+function fbInfo(c){   // c 空白＝對整體的建議
+  const x=D.dx[c]||D.tx[c],code=!c?"整體建議":D.dx[c]?c.replace(/X+$/,""):c,name=x?x.zh:"",ver=(D.v.fee.match(/\d{3}\.\d{2}\.\d{2}/)||[""])[0];
+  const at=W.sc?`${W.spec.name}／${W.sc.name}`:W.cat?`治療／${W.cat.name}`:W.spec?W.spec.name:W.q?"搜尋":"首頁";
+  return{code,name,ver,at,url:D.fb&&D.fb.replace("ZZCODE",encodeURIComponent(code)).replace("ZZNAME",encodeURIComponent(name)).replace("ZZVER",encodeURIComponent(ver+"（"+at+"）"))};
+}
 function feedback(c){
-  const x=D.dx[c]||D.tx[c],code=D.dx[c]?c.replace(/X+$/,""):c,ver=(D.v.fee.match(/\d{3}\.\d{2}\.\d{2}/)||[""])[0];
-  const at=W.sc?`${W.spec.name}／${W.sc.name}`:W.cat?`治療／${W.cat.name}`:"搜尋";
-  const txt=`【牙科代碼速查 回饋】\n代碼：${code}\n名稱：${x.zh}\n位置：${at}\n資料版本：${ver}\n建議：`;
-  const url=D.fb&&D.fb.replace("ZZCODE",encodeURIComponent(code)).replace("ZZNAME",encodeURIComponent(x.zh)).replace("ZZVER",encodeURIComponent(ver+"（"+at+"）"));
-  $("fbd").innerHTML=`<h2 id="fbh">回報建議：${esc(code)}</h2><p>${esc(x.zh)}</p><p>${url?"會開啟 Google 表單，代碼和名稱已經填好，寫下建議就可以送出。電腦不能連網時，可以先複製內容，再用其他方式傳送。":"複製下面的內容，補上建議後傳給管理者。"}</p>
+  const{code,name,ver,at,url}=fbInfo(c);
+  const txt=`【牙科代碼速查 回饋】\n代碼：${code}\n名稱：${name}\n位置：${at}\n資料版本：${ver}\n建議：`;
+  $("fbd").innerHTML=`<h2 id="fbh">回報建議：${esc(code)}</h2><p>${esc(name)}</p><p>${url?"會開啟 Google 表單，代碼和名稱已經填好，寫下建議就可以送出。電腦不能連網時，可以先複製內容，再用其他方式傳送。":"複製下面的內容，補上建議後傳給管理者。"}</p>
     <p><b>請勿填寫病患姓名、病歷號等資料。</b></p>${url?"":`<p class="fbt">${esc(txt)}</p>`}
     <div class="acts">${url?`<button class="cp" data-form="${esc(url)}">開啟表單</button>`:""}<button class="${url?"alt":"cp"}" data-fbcopy="${esc(txt)}">複製回報內容</button><button class="alt" data-close>取消</button></div>`;
   $("fbd").showModal();
