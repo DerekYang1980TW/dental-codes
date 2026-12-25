@@ -157,11 +157,12 @@ summary::-webkit-details-marker{display:none}
 .empty{color:var(--body);font-size:17px;padding:20px 0}
 
 footer{background:var(--head);border-top:1px solid var(--line);color:var(--body);font-size:14px;padding:9px 28px;display:flex;gap:16px;align-items:center}
-footer p span{display:inline-block} footer .sm{display:none}   /* 一句一塊，放不下時整句換行，不會從詞的中間斷開 */
+footer p span{display:inline-block}   /* 一句一塊，放不下時整句換行，不會從詞的中間斷開 */
 footer a{color:var(--cyan);text-underline-offset:3px;padding:6px 0} footer a[href]:hover{color:var(--ink)}
-footer button{margin-left:auto;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+footer button:first-of-type{margin-left:auto} footer button{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 dialog{border:1.5px solid var(--line);border-radius:16px;padding:24px 28px;width:min(560px,92vw);color:var(--ink);background:var(--pop)}
 dialog::backdrop{background:var(--shade)}
+dialog ol{margin:0 0 14px;padding-left:1.4em;font-size:15px;line-height:1.7;color:var(--body)} dialog li{margin-bottom:9px} dialog li b{color:var(--ink)}
 dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-size:15px;color:var(--body)}
 #toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--aof);color:var(--ink);border:1.5px solid var(--or);font-weight:600;padding:11px 24px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .15s;width:max-content;max-width:92vw;z-index:20}
 #toast.on{opacity:1}
@@ -191,8 +192,8 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
   .card{padding:18px} .fb{position:static;margin-top:12px;padding:10px 18px} .acts>button{width:100%;text-align:center} .big>span{font-size:44px} .card h3{font-size:21px} .cp{width:100%;text-align:center}
   .sevs button{flex-wrap:wrap;gap:4px 12px;padding:13px 16px} .sevs b{font-size:21px;flex:1;min-width:0} .sevs i{padding:7px 14px} .sevs span{order:3;flex-basis:100%} .sevs strong{font-size:18px} .rules{padding:14px 16px 14px 34px}
   .row{display:block;padding:14px 0} .cat{padding:0 0 8px;font-size:17px}
-  /* 頁尾只留一行，完整說明在「資料版本」視窗 */
-  footer{padding:3px 14px;gap:12px;font-size:13px;white-space:nowrap} footer .lg{display:none} footer .sm{display:inline-block;color:var(--mute)} footer p{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px} footer a,footer button{display:inline-block;padding:7px 0}
+  /* 頁尾只留一行，完整說明在「免責聲明」與「資料版本」視窗 */
+  footer{padding:3px 14px;gap:12px;font-size:13px;white-space:nowrap} footer .lg{display:none} footer p{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px} footer a,footer button{display:inline-block;padding:7px 0}
   @media(max-width:339px){.app footer{font-size:11.5px;gap:6px} .app footer p{gap:6px}}
   @media(max-width:374px){header{gap:9px 6px;padding:9px 12px 11px} h1 button{font-size:16px;letter-spacing:0} .home{padding:0 12px 0 10px;gap:5px} .dot{font-size:13px;gap:6px;padding:0} footer{font-size:12px;gap:8px;padding:3px 12px} footer p{gap:8px} .app .top #side h2{font-size:17px} .app .top .seg button{padding:7px}}
   /* 首頁：三欄，圖示高度隨剩下的空間伸縮，不必捲動就看得到全部 */
@@ -222,7 +223,7 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
   </header>
   <nav id="bar" aria-label="查詢路徑" hidden></nav>
   <div id="scroll"><div class="stage"><section id="side" aria-live="polite"></section><main id="main"></main></div></div>
-  <footer><p><span class="sm">整理建議，以病歷和健保署公告為準</span><span class="lg">沒標「官方依據」的說明和對應是整理建議，</span><span class="lg">診斷與申報請以病歷事實和健保署公告為準，</span><span><span class="lg">有誤就按「</span><a id="fbl" target="_blank" rel="noopener" title="開啟 Google 表單（需連網）">回報建議</a><span class="lg">」。</span></span></p><button id="about">資料版本<span class="lg">與標示</span></button></footer>
+  <footer><p><span>內容以正式官方文件為準<span class="lg">，</span></span><span class="lg">沒標「官方依據」的是整理建議，</span><span><span class="lg">有誤就按「</span><a id="fbl" target="_blank" rel="noopener" title="開啟 Google 表單（需連網）">回報建議</a><span class="lg">」。</span></span></p><button id="disc">免責聲明</button><button id="about">資料版本<span class="lg">與標示</span></button></footer>
 </div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <dialog id="fbd" aria-labelledby="fbh"></dialog>
@@ -662,6 +663,16 @@ function feedback(c){
   $("fbd").showModal();
 }
 
+function disclaimer(){
+  $("fbd").innerHTML=`<h2 id="fbh">免責聲明</h2><ol>
+    <li><b>以官方文件為準。</b>診斷碼、處置碼、支付點數與申報規定，請以衛生福利部中央健康保險署最新公告及其他正式官方文件為準。本工具內容與官方文件不一致時，一律依官方文件。</li>
+    <li><b>可能不是最新資料。</b>本工具依特定日期的官方資料整理（${esc(D.v.fee)}），官方更新後不會自動同步；下載的檔案也不會自動更新。</li>
+    <li><b>不取代專業判斷。</b>說明、分類與搭配建議僅供牙醫師與學員查詢、學習參考，可能有疏漏。實際診斷與申報，請依病人情況與病歷記載，由看診醫師自行確認。</li>
+    <li><b>不是官方網站。</b>本工具由個人整理，不代表健保署或任何機構的立場，也不提供民眾醫療建議；有口腔問題請就醫。</li>
+    <li><b>使用責任。</b>使用本工具所做的診斷、申報或其他決定，由使用者自行負責；因此產生的核刪、損失或爭議，製作者不負賠償責任。</li></ol>
+    <button class="cp" data-close>關閉</button>`;
+  $("fbd").showModal();$("fbd").scrollTop=0;
+}
 /* 下載單一檔案：只在網站上提供，已經下載的檔案不再顯示 */
 const web=()=>/^http/.test(location.protocol);
 const DL='<button class="dl" data-dl><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.500l4 4 4-4M4 16.500h12"/></svg>下載到電腦</button>';
@@ -727,6 +738,7 @@ document.addEventListener("click",e=>{
   else if(b.id==="qx"){$("q").value="";setQuery("");$("q").focus()}
   else if(b.id==="theme")theme(document.documentElement.dataset.theme!=="light");
   else if(b.id==="about")$("dlg").showModal();
+  else if(b.id==="disc")disclaimer();
   else if("close" in d)b.closest("dialog").close();
 });
 // 收合狀態要記住，重畫時才不會縮回去
