@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123f3a'/%3E%3Cpath d='M10 7c-3 0-4 3-3.500 6 .4 2.500 1.500 3.500 2 6.500.4 3 .6 6 2.300 6 2 0 1.700-6 5.200-6s3.200 6 5.200 6c1.700 0 1.900-3 2.300-6 .5-3 1.600-4 2-6.500C26 10 25 7 22 7c-2.500 0-3.500 1-6 1s-3.500-1-6-1z' fill='%23fff'/%3E%3C/svg%3E">
 <script data-init>try{if(localStorage.getItem("dent-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <style>
-/* 一次只問一件事：左邊是問題和已選的圖，右邊是圖按鈕。文字集中在最後一層。 */
+/* 一次只問一件事：上方固定一列是走過的路徑，下面是問題和圖按鈕。文字集中在最後一層。 */
 :root{   /* 深色 */
   --g1:#1a3d46; --g2:#0d2027; --head:#0a1a1f; --field:#132c34; --tile:#0a191e; --tile-hi:#12303a; --card:#07151a; --panel:rgba(10,25,30,.55); --pop:#10282f; --shade:rgba(3,12,15,.7);
   --raise:#1d434d; --raise-hi:#28565f; --line:#37616b; --bar:#3f6873;
@@ -46,8 +46,8 @@ h1,h2,h3,p{margin:0}
 .art [class^=l]{fill:none}.art .la,.art .lb{stroke:var(--a1)}.art .lc{stroke:var(--a2)}.art .ld{stroke:var(--a3)}.art .lo{stroke:var(--ao)}
 .art text{stroke:none!important}.art text.a{fill:var(--a1)}.art text.o{fill:var(--ao);font-weight:700}
 
-.app{height:100vh;height:100dvh;display:grid;grid-template-rows:64px minmax(0,1fr) auto;background:linear-gradient(140deg,var(--g1),var(--g2) 70%)}
-header{border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 28px;background:var(--head)}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(140deg,var(--g1),var(--g2) 70%)}
+header{min-height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 28px;background:var(--head)}
 h1 button{font-size:18px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
 .home{display:flex;align-items:center;gap:8px;height:42px;padding:0 18px 0 14px;border:1.5px solid var(--or);border-radius:21px;font-weight:600;white-space:nowrap}
 .home:hover{background:var(--or);color:var(--or-ink)}
@@ -65,31 +65,34 @@ h1 button{font-size:18px;font-weight:600;letter-spacing:.04em;white-space:nowrap
 .fmt button{padding:5px 10px 4px;border-radius:7px;color:var(--mute);text-align:center} .fmt b{display:block;font:600 14px/1.2 var(--code)} .fmt small{display:block;font-size:12px;line-height:1.35}
 .fmt button[aria-pressed=true]{background:var(--raise);color:var(--ink)}
 
-#scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--bar) transparent}
-.stage{display:grid;grid-template-columns:270px minmax(0,1fr);gap:36px;max-width:1560px;margin:auto;padding:26px 28px 48px}
-#side{position:sticky;top:26px;align-self:start}
-#side h2{font-size:34px;line-height:1.3;font-weight:700;margin:0 0 8px;text-wrap:balance}
-.back+h2{margin-top:14px!important}
-#side>p{color:var(--mute);font-size:15px}
-.back{display:inline-flex;align-items:center;gap:9px;padding:8px 16px 8px 13px;border-radius:20px;background:var(--raise);font-size:15px}
+/* 路徑列：查 › 科 › 狀況 › 代碼，每一段都能點回去；捲動時不會離開畫面 */
+#bar{background:var(--head);border-bottom:1px solid var(--line)}
+.in{max-width:1560px;min-height:58px;margin:auto;padding:7px 28px;display:flex;align-items:center;gap:16px}
+.path{display:flex;align-items:center;list-style:none;margin:0;padding:0;white-space:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none} .path::-webkit-scrollbar{display:none}
+.path li{display:flex;align-items:center;flex:none} .path li+li::before{content:"";width:7px;height:7px;margin:0 9px 0 5px;border:solid var(--mute);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.path button,.path span{display:flex;align-items:center;gap:7px;height:40px;padding:0 8px;border-radius:10px;color:var(--body)} .path button:hover{background:var(--raise);color:var(--ink)}
+.path [aria-current]{color:var(--or);font-weight:600}
+.path .art{height:32px;--w:1.4px;--tb:var(--head)}
+#scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--bar) transparent}
+.stage{max-width:1560px;margin:auto;padding:22px 28px 48px}
+#side{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:18px}
+#side h2{font-size:28px;line-height:1.3;font-weight:700;margin:0;text-wrap:balance}
+#side>p{color:var(--mute);font-size:15px;order:3;flex-basis:100%} .top #side>p{order:0;flex-basis:auto}
+.back{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:9px;padding:8px 16px 8px 13px;border-radius:20px;background:var(--raise);font-size:15px}
 .back:hover{background:var(--raise-hi)}
 .back::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(-45deg)}
-.chosen{margin-top:20px;display:grid;gap:10px}
-.chosen button{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:12px;width:100%;background:var(--raise);border:1.5px solid var(--or);border-radius:12px;padding:8px 12px 8px 8px;line-height:1.35;font-weight:600}
-.chosen button:hover{background:var(--raise-hi)}
-.chosen .art{height:54px;--w:1.6px;--tb:var(--raise)}
-.chosen small{display:block;color:var(--or);font-weight:400;font-size:13px}
-.seg{display:flex;background:var(--tile);border-radius:12px;padding:4px;margin-top:18px}
-.seg button{flex:1;text-align:center;padding:9px 6px;border-radius:9px;color:var(--mute)}
+.seg{display:flex;background:var(--tile);border-radius:12px;padding:4px}
+.seg button{flex:1;text-align:center;white-space:nowrap;padding:8px 20px;border-radius:9px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:600}
-.tip{margin-top:20px;min-height:110px;font-size:16px;line-height:1.6;color:var(--body)}
-.tip b.n{display:block;color:var(--ink);font-size:17px}
+.tip{flex:1;min-width:0;margin-left:12px;padding-left:18px;border-left:1px solid var(--line);font-size:14.5px;line-height:1.5;color:var(--body);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tip b.n{color:var(--ink);margin-right:.7em}
 
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--tile);border:1.5px solid var(--line);border-radius:14px;padding:14px 10px 13px;text-align:center;min-width:0}
 .tile:hover,.tile:focus-visible{--tb:var(--tile-hi);background:var(--tile-hi);border-color:var(--or)}
 .tile:active{--tb:var(--raise);background:var(--raise)}
-.tile .art{width:100%;height:108px}
+.tile .pc{display:block;width:100%} .tile .art{width:100%;height:108px}
+.tile .nm,.cat{word-break:keep-all;overflow-wrap:anywhere}   /* 名稱只在標點或「與」前面換行 */
 .tile .nm{font-size:18px;font-weight:600;line-height:1.35;margin-top:10px;text-wrap:balance}
 .tile .cd{font:600 15px/1.3 var(--code);color:var(--cyan);margin-top:4px}
 .tile.t .cd{color:var(--peach)}
@@ -128,7 +131,6 @@ h1 button{font-size:18px;font-weight:600;letter-spacing:.04em;white-space:nowrap
 .mate{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:12px;background:var(--raise);border-radius:14px;padding:12px 16px 12px 22px}
 .mate>span:first-child{color:var(--mute);font-size:15px}.mate b{font:600 24px/1.2 var(--code);color:var(--cyan)}.mate b.p{color:var(--peach)}.mate .mn{flex:1;min-width:8em}
 .mate .cp{height:42px;padding:0 20px;font-size:16px}.mate .alt{border:1.5px solid var(--or);border-radius:21px;height:42px;padding:0 20px}
-.chosen button.np{grid-template-columns:1fr;padding:10px 16px}.chosen button.np small{display:block}
 .sevs{display:grid;gap:10px;margin-top:12px}
 .cause{margin-top:12px;font-size:16px;color:var(--body)}
 .sevs button{display:flex;align-items:center;gap:18px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 12px 22px}
@@ -141,10 +143,10 @@ h1 button{font-size:18px;font-weight:600;letter-spacing:.04em;white-space:nowrap
 .fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 20px;font-size:17px;font-weight:600}
 .fold>summary:hover{color:var(--or)}
 summary::-webkit-details-marker{display:none}
-.fold>summary small{font-weight:400;font-size:14px;color:var(--mute)}
+.fold>summary small{word-break:keep-all;overflow-wrap:anywhere;font-weight:400;font-size:14px;color:var(--mute)}
 .fold>summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .fold[open]>summary::after{transform:rotate(-135deg)}
-.fold>div{padding:4px 20px 20px} .fold h4{margin:14px 0 8px;font-size:16px;font-weight:600;color:var(--mute)} .fold h4:first-child{margin-top:0}
+.fold>div{padding:4px 20px 20px} .fold h4{margin:14px 0 8px;font-size:16px;font-weight:600;color:var(--mute)} .fold h4:first-child{margin-top:0} .fold .tiles.small .tile.w{justify-content:flex-start}
 .fold ul,.rules{margin:0;padding-left:1.4em;color:var(--body);line-height:1.7}
 .rules{background:var(--panel);border-radius:14px;padding:18px 22px 18px 44px;font-size:16px;max-width:60em} .rules li{margin-bottom:5px} p.rules{padding-left:22px}
 .go{color:var(--cyan);text-decoration:underline;text-decoration-color:var(--under);text-underline-offset:4px;border-radius:3px}
@@ -153,7 +155,7 @@ summary::-webkit-details-marker{display:none}
 .empty{color:var(--body);font-size:17px;padding:20px 0}
 
 footer{background:var(--head);border-top:1px solid var(--line);color:var(--body);font-size:14.5px;padding:9px 28px;display:flex;gap:16px;align-items:center}
-footer p span{display:inline-block}   /* 一句一塊，放不下時整句換行，不會從詞的中間斷開 */
+footer p span{display:inline-block} footer .sm{display:none}   /* 一句一塊，放不下時整句換行，不會從詞的中間斷開 */
 footer a{color:var(--cyan);text-underline-offset:3px;padding:6px 0} footer a[href]:hover{color:var(--ink)}
 footer button{margin-left:auto;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 dialog{border:1.5px solid var(--line);border-radius:16px;padding:24px 28px;width:min(560px,92vw);color:var(--ink);background:var(--pop)}
@@ -162,16 +164,14 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
 #toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--ok);color:var(--ok-ink);font-weight:600;padding:12px 24px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:92vw;z-index:20}
 #toast.on{opacity:1}
 
-@media(min-width:1500px){.stage{grid-template-columns:320px minmax(0,1fr);gap:48px;padding-top:36px} #side{top:36px} #side h2{font-size:40px} .tiles:not(.small){grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:18px} .tiles:not(.small) .tile .art{height:138px} .tiles:not(.small) .nm{font-size:20px}}
-/* 半邊視窗：問題移到上方，已選的圖排成一列 */
+@media(min-width:1500px){.stage{padding-top:28px} #side h2{font-size:32px} .tiles:not(.small){grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:18px} .tiles:not(.small) .tile .art{height:138px} .tiles:not(.small) .nm{font-size:20px}}
+/* 半邊視窗 */
 @media(max-width:1000px){
   .fl{display:none} .fl+.fmt{margin-left:auto}
   h1:has(+.home:not([hidden])){display:none}   /* 空間不夠時，回首頁取代標題 */
-  header{padding:0 16px;gap:14px} .stage{display:block;padding:18px 16px 40px} #side{position:static;margin-bottom:18px}
-  #side h2{font-size:27px;margin:0 0 4px} .tip{display:none}
-  .chosen{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px} .chosen button{width:auto;grid-template-columns:44px auto;gap:8px;padding:4px 14px 4px 6px;font-size:15px} .chosen .art{width:44px;height:36px} .chosen small{display:none}
+  header{padding:0 16px;gap:14px} .in{padding:6px 16px;min-height:52px} .stage{padding:18px 16px 40px} #side{margin-bottom:16px}
+  #side h2{font-size:25px} .tip{display:none}
   .row{grid-template-columns:100px minmax(0,1fr);gap:12px} .cat{font-size:16px}
-  .seg{max-width:340px;margin-top:14px}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px} .tile .art{height:92px} .tile .nm{font-size:17px}
   .card{padding:20px} .big>span{font-size:46px}
   footer{padding:8px 16px;font-size:13.5px;line-height:1.45}
@@ -179,14 +179,24 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
 /* 手機 */
 @media(max-width:599px){
   .theme{padding:0 11px;height:44px} .theme span{display:none}
-  .app{grid-template-rows:auto minmax(0,1fr) auto} header{flex-wrap:wrap;padding:9px 14px 11px;gap:9px} .search{order:3;flex-basis:100%;max-width:none} .search input{height:46px;border-radius:23px} .search svg{top:14px} .search button{height:46px}
-  .stage{padding:16px 14px 40px} .back{padding:10px 18px 10px 14px}
+  header{min-height:0;flex-wrap:wrap;padding:9px 14px 11px;gap:9px} .search{order:3;flex-basis:100%;max-width:none} .search input{height:46px;border-radius:23px} .search svg{top:14px} .search button{height:46px}
+  .stage{padding:14px 14px 40px} #side{margin-bottom:14px}
+  .in{padding:3px 14px 3px 8px;min-height:46px;gap:2px} .back{background:none;height:40px;padding:0 10px 0 12px;font-size:15px;color:var(--cyan)} .back:not(.to) span{display:none} .path{font-size:15px} .path .art{display:none} .path button,.path span{padding:0 4px} .path li+li::before{margin:0 5px 0 1px}
   .tiles,.tiles.small{grid-template-columns:1fr 1fr;gap:11px} .tiles:has(.tile.w){grid-template-columns:1fr;gap:9px} .tile.w,.tiles.small .tile.w{min-height:0;padding:14px 16px} .tile{padding:11px 7px 12px} .tile .art,.tiles.small .art{height:84px} .tile .nm{font-size:16.500px}
   .card{padding:18px} .fb{position:static;margin-top:12px;padding:10px 18px} .acts>button{width:100%;text-align:center} .big>span{font-size:44px} .card h3{font-size:21px} .cp{width:100%;text-align:center}
   .sevs button{flex-wrap:wrap;gap:4px 12px;padding:13px 16px} .sevs b{font-size:21px;flex:1;min-width:0} .sevs i{padding:7px 14px} .sevs span{order:3;flex-basis:100%} .sevs strong{font-size:18px} .rules{padding:14px 16px 14px 34px}
   .row{display:block;padding:14px 0} .cat{padding:0 0 8px;font-size:17px}
-  footer{display:block;position:relative} footer button{position:absolute;right:16px;bottom:8px}
-  .fold>summary{padding:15px 16px}.fold>div{padding:2px 14px 16px}
+  /* 頁尾只留一行，完整說明在「資料版本」視窗 */
+  footer{padding:3px 14px;gap:12px;font-size:13px;white-space:nowrap} footer .lg{display:none} footer .sm{display:inline-block;color:var(--mute)} footer p{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px} footer a,footer button{display:inline-block;padding:7px 0}
+  @media(max-width:374px){footer{font-size:12px;gap:9px} footer p{gap:9px}}
+  /* 首頁：三欄，圖示高度隨剩下的空間伸縮，不必捲動就看得到全部 */
+  #scroll.top{display:flex;flex-direction:column} .top .stage{flex:1 0 auto;width:100%;margin:0;display:flex;flex-direction:column;padding:10px 12px}
+  .top #side{flex-wrap:nowrap;justify-content:space-between;gap:8px;margin-bottom:10px} .top #side h2{font-size:19px;white-space:nowrap} .top #side>p{display:none} .top .seg{padding:3px} .top .seg button{padding:7px 9px;font-size:15px}
+  .top #main{flex:1;display:flex} .top .tiles{flex:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(66px,1fr);gap:8px}
+  .top .tile{padding:7px 3px 8px;border-radius:12px;justify-content:center} .top .tile .pc{position:relative;flex:1 1 0;min-height:28px;max-height:92px} .top .tile .art{position:absolute;inset:0;margin:auto;height:100%;--w:1.7px}   /* 外框伸縮、圖填滿外框；直接伸縮圖的話 Safari 不會跟著放大 */
+  .top .tile .nm{font-size:14.5px;line-height:1.25;margin-top:5px}
+  .fold .tiles.small .tile.w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;align-content:center;padding:11px 14px} .fold .tiles.small .tile.w .nm{font-size:16px;grid-row:span 2;text-wrap:wrap} .fold .tiles.small .tile.w .cd{font-size:17px;margin:0;text-align:right} .fold .tiles.small .tile.w .ct{font-size:14px;margin:0;text-align:right} .fold .tiles.small .tile.w .df,.fold .tiles.small .tile.w .tag{grid-column:1/-1;justify-self:start} .fold .cat{font-size:15px;color:var(--mute);padding-bottom:6px} .fold .row{padding:11px 0} .fold .row:first-child{padding-top:0}
+  .fold>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:12px 18px 12px 16px} .fold>summary small{grid-column:1} .fold>summary::after{grid-area:1/2/span 2;align-self:center}.fold>div{padding:2px 14px 16px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -205,8 +215,9 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
     <div class="fmt" role="group" aria-labelledby="fl" title="選擇診斷碼要不要加小數點，畫面顯示和複製都會照這個格式"><button data-fmt="dot"><b>K04.02</b><small>有小數點</small></button><button data-fmt="plain"><b>K0402</b><small>無小數點</small></button></div>
     <button class="theme" id="theme"></button>
   </header>
+  <nav id="bar" aria-label="查詢路徑" hidden></nav>
   <div id="scroll"><div class="stage"><section id="side" aria-live="polite"></section><main id="main"></main></div></div>
-  <footer><p><span>沒標「官方」的說明和對應是整理建議，</span><span>診斷與申報請以病歷事實和健保署公告為準，</span><span>有誤就按「<a id="fbl" target="_blank" rel="noopener" title="開啟 Google 表單（需連網）">回報建議</a>」。</span></p><button id="about">資料版本與標示</button></footer>
+  <footer><p><span class="sm">整理建議，以病歷和健保署公告為準</span><span class="lg">沒標「官方」的說明和對應是整理建議，</span><span class="lg">診斷與申報請以病歷事實和健保署公告為準，</span><span><span class="lg">有誤就按「</span><a id="fbl" target="_blank" rel="noopener" title="開啟 Google 表單（需連網）">回報建議</a><span class="lg">」。</span></span></p><button id="about">資料版本<span class="lg">與標示</span></button></footer>
 </div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <dialog id="fbd" aria-labelledby="fbh"></dialog>
@@ -453,7 +464,9 @@ function where(h){
   }
   return{v:"home"};
 }
-const tile=(attr,art,nm,x="",k="")=>`<button class="tile ${art?"":"w "}${k}" ${attr}>${art?pic(art):""}<span class="nm">${nm}</span>${x}</button>`;
+// 標出名稱可以換行的地方：標點後、括號或「與」前。Safari 不會自己在標點後換行
+const brk=t=>t.replace(/[、，。－–]/g,"$&<wbr>").replace(/與|（|\(/g,"<wbr>$&").replace(/X 光/g,"X&nbsp;光");
+const tile=(attr,art,nm,x="",k="")=>`<button class="tile ${art?"":"w "}${k}" ${attr}>${art?`<span class="pc">${pic(art)}</span>`:""}<span class="nm">${brk(nm)}</span>${x}</button>`;
 const BEST=tag("最符合搜尋","of","按 Enter 會開啟這一項");
 const dxTile=(c,sc,o={})=>tile(`data-code="${c}"`,"",esc(short(c)),`<span class="cd">${esc(fmt(c))}${D.dx[c].sev?"_":""}</span>${D.dx[c].unsp&&!/未特定|未明示/.test(short(c))?tag("未特定","warn"):""}${o.diff&&D.dx[c].n?`<span class="df">${rich(D.dx[c].n.d)}${state(D.dx[c].n)}</span>`:""}${o.best?BEST:""}`,o.me||o.best?"me":"");
 const txTile=(c,o={})=>tile(`data-code="${c}"`,"",esc(D.tx[c].zh),`<span class="cd">${c}</span><span class="ct">${D.tx[c].pts.toLocaleString()} 點</span>${o.best?BEST:""}`,"t"+(o.best?" me":""));
@@ -470,7 +483,7 @@ function byCode(codes,fn,k=""){
 }
 function sections(list,fn,k){   // list＝[[分類名稱,代碼…]]，只有一類時不標名稱
   if(list.length<2)return list.map(x=>byCode(x[1],fn,k)).join("");
-  return`<div class="rows">${list.map(([n,a])=>`<div class="row"><h3 class="cat">${esc(n)}</h3><div>${byCode(a,fn,k)}</div></div>`).join("")}</div>`;
+  return`<div class="rows">${list.map(([n,a])=>`<div class="row"><h3 class="cat">${brk(esc(n))}</h3><div>${byCode(a,fn,k)}</div></div>`).join("")}</div>`;
 }
 function rows(codes,fn,k){
   const m=new Map(),size=g=>g[1].filter(c=>codes.includes(c)).length;
@@ -496,7 +509,7 @@ function related(c){
   const p=d.path,k=p.length?p[p.length-1][0]:"",a=uniq([...Object.keys(D.dx).filter(x=>k&&D.dx[x].path.length===p.length&&D.dx[x].path[p.length-1][0]===k),...(d.dup||[])]);
   return a.length>1?[["同一類別："+p[p.length-1][1],a]]:[];
 }
-const fold=(key,t,n,h)=>`<details class="fold" data-d="${key}"${st.all.has("d:"+key)?" open":""}><summary>${t}${n?`<small>${n}</small>`:""}</summary><div>${h}</div></details>`;
+const fold=(key,t,n,h)=>`<details class="fold" data-d="${key}"${st.all.has("d:"+key)?" open":""}><summary>${t}${n?`<small>${brk(n)}</small>`:""}</summary><div>${h}</div></details>`;
 const bigCopy=v=>`<button class="cp${st.last===v?" last":""}" data-copy="${esc(v)}">${st.last===v?"已複製":"複製代碼"}</button>`;
 
 const fbBtn=c=>`<button class="fb" data-fb="${c}">回報建議</button>`;
@@ -504,6 +517,7 @@ function mateRow(m){   // 已配好的另一個代碼，也能直接複製
   const d=D.dx[m],t=D.tx[m],v=d?fmt(m):m;
   return`<div class="mate"><span>搭配的${d?"診斷":"處置"}</span><b class="${t?"p":""}">${esc(v)}${d&&d.sev?"_":""}</b><span class="mn">${esc(d?short(m):t.zh)}</span>${d&&d.sev?`<button class="alt" data-code="${m}">選最後一碼</button>`:bigCopy(v)}</div>`;
 }
+const names=a=>a.slice(0,3).map(x=>x[0].name).join("、")+(a.length>3?"等":"");
 function dxPage(c,w){
   const d=D.dx[c],off=OFF[c]||[],pm=PAIR[c]||{},map=D.seven[d.sv||(d.fx?"fx":"inj")],here_=w.sc&&w.sc.id;
   // 適應症很廣的項目（急症、週六門診）收在後面，免得每次都擋在最前面
@@ -519,10 +533,12 @@ function dxPage(c,w){
   const rel=related(c);
   if(rel.length)more+=fold("rel","不確定？比較相似的診斷",uniq(rel.flatMap(x=>x[1])).length+" 個",rel.map(([k,a])=>`<h4>${esc(k)}</h4>`+byCode(a,x=>dxTile(x,here_,{diff:1,me:x===c}),"small")).join(""));
   if(near.length)tx+=`<h4>官方適應症${tag("依健保備註","of")}</h4>`+rows(near,txTile,"small");
-  if(ls.length)tx+=(near.length||ls.length>1?`<h4>「${esc(ls[0][0].name)}」${near.length?"其他":""}常用</h4>`:"")+some(ls[0][1],txTile,"tx"+c,20,"small");
-  if(wide.length)tx+=fold("wide","急症或週六門診",wide.length+" 項，符合官方適應症",rows(wide,txTile,"small")+(wide.some(t=>(D.only7[t]||{})[c])?`<h4>限第 7 碼 ${esc((D.only7[wide[0]]||{})[c]||"")}</h4>`:""));
-  if(ls.length>1)tx+=fold("oth","其他情境的處置",ls.slice(1).map(x=>x[0].name).join("、"),ls.slice(1).map(([s,a])=>`<h4>${esc(s.name)}</h4>`+rows(a,txTile,"small")).join(""));
-  if(tx)more+=fold("tx",(w.mate?"其他":"")+"常用搭配處置碼",uniq([...near,...wide,...ls.flatMap(x=>x[1])]).length+" 項",tx);
+  // 同一個處置只列一次：先列目前情境常用的，其他情境的合併後照分類排
+  const first=ls.length?ls[0][1]:[],oth=uniq(ls.slice(1).flatMap(x=>x[1])).filter(t=>!first.includes(t));
+  if(first.length)tx+=(near.length?"<h4>其他常用</h4>":"")+some(first,txTile,"tx"+c,20,"small");
+  if(tx)more+=fold("tx",(w.mate?"其他":"")+"常用搭配處置碼",near.length+first.length+" 項",tx);
+  if(oth.length)more+=fold("oth","其他情境的處置碼",oth.length+" 項，"+names(ls.slice(1)),some(oth,txTile,"oth"+c,20,"small"));
+  if(wide.length)more+=fold("wide","急症或週六門診處置碼",wide.length+" 項，符合官方適應症",rows(wide,txTile,"small")+(wide.some(t=>(D.only7[t]||{})[c])?`<h4>限第 7 碼 ${esc((D.only7[wide[0]]||{})[c]||"")}</h4>`:""));
   const nt=[["包含的說法",d.inc],["不可同時編碼（Excludes1）",d.ex1],["不包含，可另外編碼（Excludes2）",d.ex2]].filter(x=>x[1]);
   if(nt.length)more+=fold("note","英文官方註記","",nt.map(([t,a])=>`<h4>${t}</h4><ul lang="en">${a.flatMap(([o,l])=>l.map(x=>`<li>${link(esc(x))}</li>`)).join("")}</ul>`).join(""));
   return h+(more?`<div style="margin-top:16px">${more}</div>`:"");
@@ -534,14 +550,14 @@ function txPage(c,w){
   const dl=(a,k)=>some(a,x=>dxTile(x),k+c,16,"small");
   let dx="";
   if(off.length)dx+=`<h4>官方適應症${tag("依健保備註","of")}</h4>`+dl(off,"off");
-  if(ls.length)dx+=(off.length||ls.length>1?`<h4>「${esc(ls[0][0].name)}」${off.length?"其他":""}常用</h4>`:"")+dl(ls[0][1],"rv0");
-  if(ls.length>1)dx+=ls.slice(1).map(([s,a])=>fold("r"+s.id,esc(s.name),`${esc(s.spec.name)}，${a.length} 個診斷`,dl(a,"rv"+s.id))).join("");
-  const n=uniq([...off,...ls.flatMap(x=>x[1])]).filter(x=>x!==w.mate).length;
+  const first=ls.length?ls[0][1]:[],oth=uniq(ls.slice(1).flatMap(x=>x[1])).filter(x=>!first.includes(x));
+  if(first.length)dx+=(off.length?"<h4>其他常用</h4>":"")+dl(first,"rv0");
+  const n=off.filter(x=>x!==w.mate).length+first.length;
   const parts=t.note.replace(/^(備?註[：:])+/,"").split(/(?<![\d.\-])(?=\d{1,2}\.(?!\d))/).map(x=>x.trim()).filter(Boolean),li=parts.length>1&&parts.every(x=>/^\d{1,2}\./.test(x));
   return`<article class="card"><div><div class="big"><span style="color:var(--peach)">${c}</span>${bigCopy(c)}</div>${fbBtn(c)}<h3>${esc(t.zh)}</h3><p class="en" lang="en">${esc(t.en)}</p>
     <p class="key"><b>${t.pts.toLocaleString()} 點</b></p>${t.n?`<p class="key" style="margin-top:2px">${text(t.n.d)}${state(t.n)}</p>`:""}</div></article>
     ${w.mate?mateRow(w.mate):""}<h3 class="sec">申報規定${tag("健保備註原文","of")}</h3>${t.note?li?`<ol class="rules">${parts.map(x=>`<li>${link(esc(x.replace(/^\d{1,2}\.\s*/,"")))}</li>`).join("")}</ol>`:`<p class="rules">${link(esc(t.note))}</p>`:'<p class="rules">沒有備註。</p>'}
-    <div style="margin-top:20px">${dx?fold("dx",(w.mate?"其他":"")+"常用診斷",n+" 個",dx):w.mate?"":'<p class="empty">這個處置沒有整理常用診斷，請依實際病情選擇。</p>'}${(GROUP[c]||[]).map(i=>fold("cmp"+i,"比較："+esc(D.groups[i].t),D.groups[i].c.length+" 項",`<h4>${esc(D.groups[i].k)}</h4>`+byCode(D.groups[i].c,x=>tile(`data-code="${x}"`,"",esc(D.tx[x]?D.tx[x].zh:short(x)),`<span class="cd">${x}</span>${(D.tx[x]||D.dx[x]).n?`<span class="df">${rich((D.tx[x]||D.dx[x]).n.d)}</span>`:""}`,"t"+(x===c?" me":"")),"small"))).join("")}</div><p class="en" style="margin-top:16px">生效日 ${esc(t.since)}</p>`;
+    <div style="margin-top:20px">${dx?fold("dx",(w.mate?"其他":"")+"常用診斷",n+" 個",dx):w.mate?"":'<p class="empty">這個處置沒有整理常用診斷，請依實際病情選擇。</p>'}${oth.length?fold("oth","其他情境的診斷",oth.length+" 個，"+names(ls.slice(1)),dl(oth,"rv1")):""}${(GROUP[c]||[]).map(i=>fold("cmp"+i,"比較："+esc(D.groups[i].t),D.groups[i].c.length+" 項",`<h4>${esc(D.groups[i].k)}</h4>`+byCode(D.groups[i].c,x=>tile(`data-code="${x}"`,"",esc(D.tx[x]?D.tx[x].zh:short(x)),`<span class="cd">${x}</span>${(D.tx[x]||D.dx[x]).n?`<span class="df">${rich((D.tx[x]||D.dx[x]).n.d)}</span>`:""}`,"t"+(x===c?" me":"")),"small"))).join("")}</div><p class="en" style="margin-top:16px">生效日 ${esc(t.since)}</p>`;
 }
 function famPage(k,w){
   const a=family(k);return byCode(a,x=>dxTile(x,w.sc&&w.sc.id));
@@ -552,26 +568,30 @@ const bestOf=w=>w.q&&w[w.v]&&w[w.v].length>1?w[w.v][0]:"";   // 搜尋結果改�
 const stack=[];   // 走過的路，畫面上的「上一步」和瀏覽器返回鍵共用
 function render(){
   if(!here.startsWith("q")&&st.q){st.q="";$("q").value=""}
-  const w=W=where(here),id=w.sc&&w.sc.id,ch=[];
+  const w=W=where(here),id=w.sc&&w.sc.id,P=[];   // P＝路徑：[位置,名稱,圖]
   let ask="哪一科的問題？",sub="點一張圖開始。",seg="",tip="",h="";
-  const chosen=(r,art,nm,t="已選")=>ch.push(`<button data-nav="${r}" title="回到這裡重選" class="${art?"":"np"}">${art?pic(art):""}<span><small>${t}</small>${nm}</span></button>`);
-  if(w.spec&&w.v!=="spec")chosen("s/"+w.spec.id,ART[w.spec.id],esc(w.spec.name));
+  if(!isTop(w)){
+    if(w.q)P.push(["q","「"+esc(st.q.trim())+"」",c_("la",52,42,24)+p_("lo","M70 60L92 84")]);
+    else P.push(w.cat?["t","查治療碼"]:["","查診斷碼"]);
+    if(w.spec)P.push(["s/"+w.spec.id,esc(w.spec.name),ART[w.spec.id]]);
+    if(w.sc)P.push(["c/"+id,esc(w.sc.name),ART[id]]);
+    if(w.cat)P.push(["t/"+w.cat.id,esc(w.cat.name),ART[w.cat.art]]);
+    if(w.grp){const x=groups(w.dx).get(w.grp);if(x)P.push([here,esc(nameOf(w.grp,x.zh))])}
+    if(w.mate)P.push([w.base+"/"+w.mate,esc(fmt(w.mate))]);
+    if(w.sel)P.push([here,esc(fmt(w.sel))]);
+  }
   const mode=t=>`<div class="seg mode" role="group" aria-label="查找方向"><button data-nav="" aria-pressed="${!t}">查診斷碼</button><button data-nav="t" aria-pressed="${!!t}">查治療碼</button></div>`;
   if(w.v==="thome"){ask="要做什麼治療？";seg=mode(1);h=tiles(D.treat.map(t=>tile(`data-nav="t/${t.id}"`,ART[t.art],esc(t.name))))}
   else if(w.v==="tcat"){
-    ask="哪一項處置？";sub="";tip=1;ch.push(`<button data-nav="t" title="重新選治療">${pic(ART[w.cat.art])}<span><small>已選</small>${esc(w.cat.name)}</span></button>`);
+    ask="哪一項處置？";sub="";tip=1;
     h=sections(w.cat.groups,txTile,"small");
   }
   else if(w.v==="home"){seg=mode(0);h=tiles(D.specs.map(s=>tile(`data-nav="s/${s.id}"`,ART[s.id],esc(s.name))))}
   else if(w.v==="spec"){
-    ask="是什麼狀況？";sub="";ch.push(`<button data-nav="" title="重新選科">${pic(ART[w.spec.id])}<span><small>已選</small>${esc(w.spec.name)}</span></button>`);
+    ask="是什麼狀況？";sub="";
     h=tiles(w.spec.scenarios.map(s=>tile(`data-nav="c/${s.id}"`,ART[s.id],esc(s.name))));
   }else{
     const list=w.v!=="code",best=bestOf(w);
-    if(w.cat)chosen("t/"+w.cat.id,ART[w.cat.art],esc(w.cat.name));
-    else if(w.q)chosen("q",c_("la",52,42,24)+p_("lo","M70 60L92 84"),"「"+esc(st.q.trim())+"」","搜尋");
-    else if(!list||w.grp)chosen("c/"+id,ART[id],esc(w.sc.name));
-    else ch.push(`<button data-nav="s/${w.spec.id}" title="重新選狀況">${pic(ART[id])}<span><small>已選</small>${esc(w.sc.name)}</span></button>`);
     if(list&&!w.grp&&w.dx.length&&w.tx.length)seg=`<div class="seg" role="group" aria-label="選診斷或處置"><button data-nav="${w.base}" aria-pressed="${w.v==="dx"}">診斷 ${w.dx.length}</button><button data-nav="${w.base}/tx" aria-pressed="${w.v==="tx"}">處置 ${w.tx.length}</button></div>`;
     sub=[w.spec&&w.spec.hint,w.sc&&w.sc.hint].filter(Boolean).join(" ");
     if(w.v==="tx"){ask="要做哪項處置？";h=w.tx.length?some(w.tx,c=>txTile(c,{best:c===best}),"t"+here,40,"small"):'<p class="empty">找不到，換個說法試試。</p>';}
@@ -585,14 +605,16 @@ function render(){
       tip=1;
     }else{
       ask="核對後複製";sub="";
-      if(w.mate)chosen(w.base+"/"+w.mate,"",`${esc(D.dx[w.mate]?fmt(w.mate):w.mate)} ${esc(D.dx[w.mate]?short(w.mate):D.tx[w.mate].zh)}`,D.dx[w.mate]?"已選診斷":"已選處置");
       if(D.dx[w.sel])h=dxPage(w.sel,w);
       else if(D.tx[w.sel])h=txPage(w.sel,w);
       else{const k=w.sel.slice(0,-1),n=(D.dx[family(k)[0]].path.find(p=>p[0]===k)||[])[1]||"";ask="哪一個診斷？";sub=esc(`${fmt(k)}- ${n}`);h=famPage(k,w);tip=1}
     }
   }
   const prev=stack[stack.length-1],pc=prev&&prev.r.split("/").pop(),pw=pc&&(D.dx[pc]||D.tx[pc]);
-  $("side").innerHTML=`${!isTop(w)?`<button class="back" data-back>${pw&&w.v!=="home"?"回到 "+(D.dx[pc]?fmt(pc):pc):"上一步"}</button>`:""}<h2 id="ask" tabindex="-1">${ask}</h2>${sub?`<p>${sub}</p>`:""}${ch.length?`<div class="chosen">${ch.join("")}</div>`:""}${seg}${tip?'<div class="tip" id="tip">把滑鼠移到選項上，這裡會說明差別。</div>':""}`;
+  $("bar").hidden=isTop(w);$("scroll").className=isTop(w)?"top":"";
+  $("bar").innerHTML=isTop(w)?"":`<div class="in"><button class="back${pw?" to":""}" data-back aria-label="${pw?"回到 "+fmt(pc):"上一步"}"><span>${pw?"回到 "+fmt(pc):"上一步"}</span></button><ol class="path" id="path">${P.map(([r,nm,art],i)=>`<li>${i===P.length-1?`<span aria-current="page">${art?pic(art):""}${nm}</span>`:`<button data-nav="${r}">${art?pic(art):""}${nm}</button>`}</li>`).join("")}</ol>${tip?'<div class="tip" id="tip">把滑鼠移到選項上，這裡會說明差別。</div>':""}</div>`;
+  $("side").innerHTML=`<h2 id="ask" tabindex="-1">${ask}</h2>${sub?`<p>${sub}</p>`:""}${seg}`;
+  if(!isTop(w))$("path").scrollLeft=9999;   // 路徑太長時先露出目前這一段
   $("main").innerHTML=h;$("qx").hidden=!st.q;
   $("home").hidden=isTop(w);
   const fu=fbInfo(w.v==="code"?w.sel:"").url;if(fu)$("fbl").href=fu;   // 頁尾連結：在代碼頁就帶入那個代碼
@@ -685,7 +707,7 @@ document.addEventListener("click",e=>{
 });
 // 收合狀態要記住，重畫時才不會縮回去
 document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)e.target.open?st.all.add("d:"+k):st.all.delete("d:"+k)},true);
-// 選診斷時，滑過或用鍵盤移到圖上，左邊說明這個診斷的分辨重點
+// 選診斷時，滑過或用鍵盤移到選項上，路徑列右邊說明這個診斷的分辨重點
 function hint(e){
   const t=$("tip"),b=e.target.closest&&e.target.closest("#main .tile");if(!t||!b)return;
   const c=b.dataset.code,d=c&&D.dx[c],tt=c&&D.tx[c];
@@ -701,7 +723,7 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Escape"){if(inQ&&st.q){$("q").value="";setQuery("")}else if(!inQ&&!isTop(W))back()}
 });
 $("dlg").innerHTML=`<h2 id="dt">資料版本與標示</h2><p>${esc(D.v.icd)}<br>${esc(D.v.fee)}<br>${esc(D.v.en)}</p>
-  <p>${tag("官方依據","of")} 依英文註記或健保備註整理的說明，非官方原文。<br>沒有標「官方」的說明、短標題與對應，是本工具整理的建議，發現問題請按「回報建議」。<br>${tag("未特定","warn")} 英文為 unspecified，能確定時請選更明確的代碼。</p>
+  <p>${tag("官方依據","of")} 依英文註記或健保備註整理的說明，非官方原文。<br>沒有標「官方」的說明、短標題與對應，是本工具整理的建議，診斷與申報請以病歷事實和健保署公告為準，發現問題請按「回報建議」。<br>${tag("未特定","warn")} 英文為 unspecified，能確定時請選更明確的代碼。</p>
   <p>上方的 K04.02／K0402 可切換診斷碼有沒有小數點，畫面顯示和複製都會照選的格式；處置碼不受影響。</p><p>按鈕上是短標題，正式名稱請看複製代碼的那一頁。</p><p>本工具不需連網，也不收集任何資料；只有您開啟並送出回饋表單時，填寫的內容才會傳給 Google 表單。</p><button class="cp" data-close>關閉</button>`;
 theme();
 here=where(hash()).v==="home"?"":hash();render();
