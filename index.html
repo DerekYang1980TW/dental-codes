@@ -48,8 +48,8 @@ h1,h2,h3,p{margin:0}
 
 .app{height:100vh;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(140deg,var(--g1),var(--g2) 70%)}
 header{min-height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 28px;background:var(--head)}
-/* 字級：問題 22、名稱 18、操作與輔助文字一律 15、頁尾 14 */
-h1{display:flex;font-size:inherit} h1 button{font-size:18px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+/* 字級：網站標題 24、問題 22、名稱 18、操作與輔助文字一律 15、頁尾 14 */
+h1{display:flex;font-size:inherit} h1 button{font-size:24px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
 .home{display:flex;align-items:center;gap:8px;height:42px;padding:0 18px 0 14px;border:1.5px solid var(--or);border-radius:21px;font-size:15px;font-weight:600;white-space:nowrap}
 .home:hover{background:var(--or);color:var(--or-ink)}
 .home svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -163,13 +163,16 @@ footer button{margin-left:auto;text-decoration:underline;text-underline-offset:3
 dialog{border:1.5px solid var(--line);border-radius:16px;padding:24px 28px;width:min(560px,92vw);color:var(--ink);background:var(--pop)}
 dialog::backdrop{background:var(--shade)}
 dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-size:15px;color:var(--body)}
-#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--ok);color:var(--ok-ink);font-weight:600;padding:12px 24px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .15s;width:max-content;max-width:92vw;z-index:20}
+#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--aof);color:var(--ink);border:1.5px solid var(--or);font-weight:600;padding:11px 24px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .15s;width:max-content;max-width:92vw;z-index:20}
 #toast.on{opacity:1}
 
-@media(min-width:1500px){header,footer{padding-left:max(28px,calc(50% - 752px));padding-right:max(28px,calc(50% - 752px))} .stage{padding-top:28px} #side h2{font-size:24px} .tiles:not(.small){grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:18px} .tiles:not(.small) .tile .art{height:138px} .tiles:not(.small) .nm{font-size:20px}}
+/* 電腦版頂端：標題、回首頁、搜尋一組置中，設定靠右 */
+@media(min-width:1001px){header{display:grid;grid-template-columns:1fr minmax(0,680px) 1fr} .mid{grid-column:2;display:flex;align-items:center;gap:16px;min-width:0} .side{grid-column:3;justify-self:end;display:flex;align-items:center;gap:16px} .search{max-width:none}}
+@media(min-width:1500px){header{grid-template-columns:1fr minmax(0,780px) 1fr} h1 button{font-size:26px} header,footer{padding-left:max(28px,calc(50% - 752px));padding-right:max(28px,calc(50% - 752px))} .stage{padding-top:28px} #side h2{font-size:24px} .tiles:not(.small){grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:18px} .tiles:not(.small) .tile .art{height:138px} .tiles:not(.small) .nm{font-size:20px}}
 /* 半邊視窗 */
 @media(max-width:1000px){
   h1:has(+.home:not([hidden])){display:none}   /* 空間不夠時，回首頁取代標題 */
+  .mid,.side{display:contents} h1 button{font-size:20px}
   header{padding:0 16px;gap:14px} .in{padding:6px 16px;min-height:52px} .stage{padding:18px 16px 40px} #side{margin-bottom:16px}
   #side h2{font-size:21px} .tip{display:none}
   .row{grid-template-columns:100px minmax(0,1fr);gap:12px} .cat{font-size:16px}
@@ -179,7 +182,7 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
 }
 /* 手機 */
 @media(max-width:599px){
-  .dl{display:none}   /* 手機直接用網址，不提供下載 */
+  h1 button{font-size:18px} .dl{display:none}   /* 手機直接用網址，不提供下載 */
   .theme{padding:0 11px;height:44px} .theme span{display:none}
   header{min-height:0;flex-wrap:wrap;padding:9px 14px 11px;gap:9px} .search{order:3;flex-basis:100%;max-width:none} .search input{font-size:16px;height:46px;border-radius:23px} .search svg{top:14px} .search button{height:46px}
   .stage{padding:14px 14px 40px} #side{margin-bottom:14px}
@@ -207,15 +210,15 @@ dialog h2{font-size:20px;margin-bottom:10px} dialog p{margin-bottom:10px;font-si
 <body>
 <div class="app">
   <header>
-    <h1><button data-nav="" title="回首頁">牙科代碼速查</button></h1>
+    <div class="mid"><h1><button data-nav="" title="回首頁">牙科代碼速查</button></h1>
     <button class="home" id="home" data-nav="" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.500L10 3.500l7 6M5 8.500V16.500h10V8.500M8.500 16.500v-4.500h3v4.500"/></svg>回首頁</button>
     <div class="search">
       <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M12 12l5 5"/></svg>
       <input id="q" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="搜尋代碼、名稱或慣用語" placeholder="也可以直接搜尋，例如 RCT">
       <button id="qx" aria-label="清除搜尋" hidden>×</button>
-    </div>
-      <button class="dot" id="dot" role="switch" aria-checked="true" title="開：K04.02，關：K0402。畫面顯示和複製都會照這個設定">診斷碼小數點<i></i></button>
-    <button class="theme" id="theme"></button>
+    </div></div>
+      <div class="side"><button class="dot" id="dot" role="switch" aria-checked="true" title="開：K04.02，關：K0402。畫面顯示和複製都會照這個設定">診斷碼小數點<i></i></button>
+    <button class="theme" id="theme"></button></div>
   </header>
   <nav id="bar" aria-label="查詢路徑" hidden></nav>
   <div id="scroll"><div class="stage"><section id="side" aria-live="polite"></section><main id="main"></main></div></div>
